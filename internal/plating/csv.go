@@ -37,47 +37,77 @@ func yesNo(b bool) string {
 	return "no"
 }
 
-// WriteEffluentCSV writes one row per measured parameter of every current
-// effluent entry.
+// correctionCols returns the status/correction-linkage cells for an entry: the
+// export carries EVERY entry, superseded ones included and marked, so a
+// correction can never drop a past exceedance out of the record an auditor is
+// handed. A row read in isolation still says whether it is the current reading
+// or one that was later superseded, and by which entry.
+func correctionCols(e Entry, supersededBy int) []string {
+	status := "current"
+	if supersededBy != 0 {
+		status = "superseded"
+	}
+	return []string{status, itoa(e.Supersedes), itoa(supersededBy), e.Reason}
+}
+
+// WriteEffluentCSV writes one row per measured parameter of every effluent
+// entry, current and superseded, in sequence order.
 func WriteEffluentCSV(w io.Writer, l *Log) error {
 	cw := csv.NewWriter(w)
 	_ = cw.Write([]string{ownLayoutNote})
 	_ = cw.Write([]string{
-		"entry", "recorded_at_utc", "event_date", "sample_point", "operator",
+		"entry", "status", "supersedes", "superseded_by", "correction_reason",
+		"recorded_at_utc", "event_date", "sample_point", "operator",
 		"parameter", "value", "unit", "limit_min", "limit_max", "limit_unit",
 		"verdict", "limit_verified", "unit_mismatch", "limit_source", "note", "entry_hash",
 	})
-	for _, v := range l.Effluent() {
-		e := v.Entry
+	by := l.supersededSeqs()
+	for _, e := range l.Entries {
+		if e.Type != Effluent {
+			continue
+		}
+		cc := correctionCols(e, by[e.Seq])
 		for _, p := range e.Params {
-			_ = cw.Write([]string{
-				itoa(e.Seq), e.RecordedAt, e.EventDate.String(), e.SamplePoint, e.Operator,
+			row := []string{itoa(e.Seq)}
+			row = append(row, cc...)
+			row = append(row,
+				e.RecordedAt, e.EventDate.String(), e.SamplePoint, e.Operator,
 				p.Param, p.Value.String(), p.Unit, p.LimitMin.String(), p.LimitMax.String(), p.LimitUnit,
 				verdictWord(p.Assess()), yesNo(p.HasLimit && p.LimitVerified), yesNo(p.UnitMismatch()),
 				p.LimitSource, e.Note, e.Hash,
-			})
+			)
+			_ = cw.Write(row)
 		}
 	}
 	cw.Flush()
 	return cw.Error()
 }
 
-// WriteBatchCSV writes one row per reading of every current batch entry.
+// WriteBatchCSV writes one row per reading of every batch entry, current and
+// superseded, in sequence order.
 func WriteBatchCSV(w io.Writer, l *Log) error {
 	cw := csv.NewWriter(w)
 	_ = cw.Write([]string{ownLayoutNote})
 	_ = cw.Write([]string{
-		"entry", "recorded_at_utc", "event_date", "line", "batch_ref", "process",
+		"entry", "status", "supersedes", "superseded_by", "correction_reason",
+		"recorded_at_utc", "event_date", "line", "batch_ref", "process",
 		"operator", "reading", "value", "unit", "note", "entry_hash",
 	})
-	for _, b := range l.Batches() {
-		e := b.Entry
+	by := l.supersededSeqs()
+	for _, e := range l.Entries {
+		if e.Type != Batch {
+			continue
+		}
+		cc := correctionCols(e, by[e.Seq])
+		base := append([]string{itoa(e.Seq)}, cc...)
 		if len(e.Readings) == 0 {
-			_ = cw.Write([]string{itoa(e.Seq), e.RecordedAt, e.EventDate.String(), e.Line, e.BatchRef, e.Process, e.Operator, "", "", "", e.Note, e.Hash})
+			row := append(append([]string{}, base...), e.RecordedAt, e.EventDate.String(), e.Line, e.BatchRef, e.Process, e.Operator, "", "", "", e.Note, e.Hash)
+			_ = cw.Write(row)
 			continue
 		}
 		for _, r := range e.Readings {
-			_ = cw.Write([]string{itoa(e.Seq), e.RecordedAt, e.EventDate.String(), e.Line, e.BatchRef, e.Process, e.Operator, r.Name, r.Value.String(), r.Unit, e.Note, e.Hash})
+			row := append(append([]string{}, base...), e.RecordedAt, e.EventDate.String(), e.Line, e.BatchRef, e.Process, e.Operator, r.Name, r.Value.String(), r.Unit, e.Note, e.Hash)
+			_ = cw.Write(row)
 		}
 	}
 	cw.Flush()

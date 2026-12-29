@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Plating / Anodizing Process &amp; Effluent Log · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for electroplating and anodizing job shops: an append-only, tamper-evident log of per-batch process conditions and ETP/effluent sample readings judged against limits you enter, plus a pollution-board consent shelf with renewal alerts. Runs on your own machine; nothing is sent anywhere.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Plating &amp; Effluent Log <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Electroplating, anodizing &amp; surface treatment · India and the Philippines</p>
+    <h1>Process &amp; effluent log for a plating or anodizing job unit</h1>
+    <p class="lede">Bath chemistry, temperature, current and effluent readings have to be on record, per batch, for quality and environmental audits — and the pollution-board consent has to be renewed on time. Paper logs do not timestamp and do not alert. This keeps the process log, the ETP/effluent log and the consent shelf in one append-only, tamper-evident file that stays on your own machine.</p>
+    <div class="who">
+      <span class="pill">Plating, anodizing &amp; surface-treatment job shops under pollution-control oversight</span>
+      <span class="pill reg">CPCB/SPCB consent (IN) · DENR/ENRO permit (PH)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>Three things, in one plain JSON file on your machine:</p>
+    <ul>
+      <li><strong>A per-batch process log.</strong> For each batch you record the line or bath, the process, and the readings you take — bath chemistry, temperature, rectifier current or current density, process time — under your own names and units.</li>
+      <li><strong>An ETP / effluent log.</strong> For each sample you record the point and the measured parameters. Each reading is judged against the limit on file for that parameter <em>at the moment it is recorded</em>, and that limit is sealed into the entry. Changing a limit afterwards never alters a reading already taken.</li>
+      <li><strong>A consent shelf with renewal alerts.</strong> Your Consent to Operate, hazardous-waste authorisation and the like, each with escalating reminders before its validity or its fee period runs out.</li>
+    </ul>
+    <p>The whole log is an <strong>append-only, SHA-256 hash chain</strong>. There is no edit and no delete: a mistake is fixed by recording a correction that supersedes the wrong entry, and both stay on the file. “Tamper-evident” means an edit cannot be hidden — the verify step re-walks the chain and names the first entry where it breaks.</p>
+
+    <h2>Who it is for</h2>
+    <p>Electroplating, anodizing and surface-treatment job units that have to keep process and effluent records for quality and environmental audits and keep a pollution-board consent current.</p>
+
+    <h2>A worked example</h2>
+    <p class="note">The numbers below are a made-up illustration, not a real standard. This tool ships no limit values; you enter your own from your consent conditions or the applicable standard. Do not copy these figures.</p>
+    <p>Suppose you have entered two limits of your own and marked them confirmed: total chromium with an upper limit of <code>2.0 mg/L</code>, and pH with a range of <code>5.5</code> to <code>9.0</code>. You record a sample from the ETP final outlet on 20 December:</p>
+    <ul>
+      <li>Total chromium <code>2.5 mg/L</code> → <strong>EXCEEDS limit</strong> (2.5 is above 2.0).</li>
+      <li>pH <code>2.0</code> → <strong>below range</strong> (2.0 is below the 5.5 floor — a ceiling-only check would have wrongly called this “within a max of 9”).</li>
+      <li>Nickel <code>1.0 mg/L</code>, for which you have set no limit → <strong>not assessed</strong>. It is recorded, but nothing is judged; it is never shown as a pass.</li>
+    </ul>
+    <p>The sample is sealed as entry #1. If a re-test shows the chromium was a lab error, you record a correction referencing entry #1 with a reason; entry #1 stays on the log, the correction becomes the current reading, and the chain still verifies.</p>
+
+    <h2>The consent validity change (2026)</h2>
+    <p>Under the amendment to the consent guidelines made by <strong>G.S.R. 63(E) of 23 January 2026</strong> (in force 27 January 2026), a Consent to Operate, once granted, <em>stays valid until it is cancelled</em>. The State may collect a one-time fee covering 5 to 25 years, and the fee falls due again when that period ends. Many consents already issued still print a fixed validity date. So in this tool the expiry date is optional: mark a consent <em>valid until cancelled</em> and track its <em>fee paid until</em> date for the renewal alert, while any printed validity date you enter is kept as history. Confirm your own position with your board.</p>
+
+    <h2>How to run it</h2>
+    <p>You need <a href="https://go.dev/dl/">Go</a> 1.25 or newer. From the project folder:</p>
+    <pre tabindex="0">go build -o plating-anodizing-process-effluent-log .
+./plating-anodizing-process-effluent-log</pre>
+    <p>It prints a loopback address — open it in your browser. By default it listens on <code>127.0.0.1:8080</code> and keeps the log in <code>plating-anodizing-process-effluent-log-data.json</code> in the current folder. Change either with flags:</p>
+    <pre tabindex="0">./plating-anodizing-process-effluent-log -addr 127.0.0.1:9000 -data /path/to/your-log.json</pre>
+    <p>Back up the log by copying that one file. It is readable only by its owner.</p>
+
+    <h2>What it does <em>not</em> do</h2>
+    <ul>
+      <li>It ships <strong>no discharge standard, bath target or fee figure</strong>. Every limit is yours to enter, with its source and date, and is marked unverified until you confirm it.</li>
+      <li>It does <strong>not decide whether your discharge is lawful</strong> and does not make you compliant with any board. A verdict shows the limit it used; it is an arithmetic check against a figure you entered.</li>
+      <li>The CSV exports use <strong>this tool’s own working layout</strong> — they are not Form V or any prescribed return. Transcribe into the current prescribed form before filing.</li>
+      <li>It makes <strong>no outbound network connection</strong>. No telemetry, no portal, no sync. A separate device cannot see this log.</li>
+      <li>It stores <strong>no certificate or analysis report</strong>; each consent holds only a note of where you keep the paper.</li>
+    </ul>
+
+    <p class="note">Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — free, offline, single-purpose tools for micro and small businesses in India and the Philippines. MIT licensed.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your log stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

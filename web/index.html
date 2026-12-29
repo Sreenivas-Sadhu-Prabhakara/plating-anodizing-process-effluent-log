@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Plating / Anodizing Process &amp; Effluent Log · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Plating &amp; Effluent Log <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Electroplating, anodizing &amp; surface treatment · India and the Philippines</p>
+    <h1>Process &amp; effluent log for a plating or anodizing job unit</h1>
+    <p class="lede">Record the bath chemistry, temperature, current and time for each batch, log every ETP/effluent sample against the limit it must meet, and keep your pollution-board consents with renewal alerts — all in one append-only, tamper-evident log that stays on your own machine.</p>
+    <div class="who">
+      <span class="pill">Plating, anodizing &amp; surface-treatment job shops under pollution-control oversight</span>
+      <span class="pill reg">CPCB/SPCB consent · DENR/ENRO permit</span>
+      <span class="pill">Runs on your machine · nothing is sent anywhere</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="overview" aria-pressed="true">Overview</button>
+    <button type="button" data-tab="batches" aria-pressed="false">Batch log</button>
+    <button type="button" data-tab="effluent" aria-pressed="false">Effluent log</button>
+    <button type="button" data-tab="limits" aria-pressed="false">Effluent limits</button>
+    <button type="button" data-tab="consents" aria-pressed="false">Consents</button>
+    <button type="button" data-tab="verify" aria-pressed="false">Verify &amp; export</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── overview ───────── -->
+  <section class="card panel" id="panel-overview">
+    <h2>Overview</h2>
+    <div id="verify-banner"></div>
+    <div class="counts" id="summary-counts"></div>
+    <h3 class="sub">Effluent samples out of spec</h3>
+    <p class="hint">Only samples where a reading is above its upper limit or below its lower bound. A reading with no limit set is shown in the effluent log as <em>not assessed</em>, never as a pass.</p>
+    <div id="overview-oos"></div>
+    <p class="note">Every figure here is worked out by replaying the log; nothing is a stored running total that could drift. A correction you record supersedes the entry it names, and the original stays on the log beneath it.</p>
+  </section>
+
+  <!-- ───────── batch log ───────── -->
+  <section class="card panel" id="panel-batches" hidden>
+    <h2>Batch process log</h2>
+    <p class="hint">The current record for each batch. The log is append-only: there is no edit and no delete. To fix a mistake, record a correction — it supersedes the entry you name and both stay on the file.</p>
+    <div id="batch-list"></div>
+
+    <h3 class="sub">Record a batch</h3>
+    <form id="batch-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="b-date">Date the batch ran</label>
+          <div class="inp"><input type="date" id="b-date" required></div>
+        </div>
+        <div class="field">
+          <label for="b-operator">Operator <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="b-operator" maxlength="120"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="b-line">Line or bath</label>
+          <div class="inp"><input type="text" id="b-line" maxlength="120" placeholder="Hard-chrome line 1"></div>
+        </div>
+        <div class="field">
+          <label for="b-ref">Batch / work-order ref</label>
+          <div class="inp"><input type="text" id="b-ref" maxlength="120" placeholder="WO-1042"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-process">Process</label>
+        <div class="inp"><input type="text" id="b-process" maxlength="120" placeholder="Hard chrome plating"></div>
+      </div>
+      <h4 class="sub2">Readings <span class="hint">bath chemistry, temperature, current, current density, time — your own names and units</span></h4>
+      <div id="b-readings"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="b-add-reading">Add a reading</button></div>
+      <div class="field">
+        <label for="b-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="b-note" maxlength="500"></div>
+      </div>
+      <details class="corr">
+        <summary>This corrects an earlier entry</summary>
+        <div class="row2">
+          <div class="field">
+            <label for="b-supersedes">Entry number it corrects</label>
+            <div class="inp"><input type="number" id="b-supersedes" min="1" step="1"></div>
+          </div>
+          <div class="field">
+            <label for="b-reason">Why <span class="hint">required for a correction</span></label>
+            <div class="inp"><input type="text" id="b-reason" maxlength="500"></div>
+          </div>
+        </div>
+      </details>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Record this batch</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── effluent log ───────── -->
+  <section class="card panel" id="panel-effluent" hidden>
+    <h2>ETP / effluent log</h2>
+    <p class="hint">Each sample's readings are judged against the limit on file for that parameter <em>at the moment it is recorded</em>, and that limit is sealed into the entry. Changing a limit later never alters a reading already taken. A reading of a parameter with no limit on file is recorded and marked <em>not assessed</em>.</p>
+    <div id="effluent-list"></div>
+
+    <h3 class="sub">Record an effluent sample</h3>
+    <form id="effluent-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="e-date">Date sampled</label>
+          <div class="inp"><input type="date" id="e-date" required></div>
+        </div>
+        <div class="field">
+          <label for="e-operator">Operator <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="e-operator" maxlength="120"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="e-point">Sample point</label>
+        <div class="inp"><input type="text" id="e-point" maxlength="120" placeholder="ETP final outlet" required></div>
+      </div>
+      <h4 class="sub2">Measured parameters</h4>
+      <div id="e-params"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="e-add-param">Add a parameter</button></div>
+      <div class="field">
+        <label for="e-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="e-note" maxlength="500"></div>
+      </div>
+      <details class="corr">
+        <summary>This corrects an earlier entry</summary>
+        <div class="row2">
+          <div class="field">
+            <label for="e-supersedes">Entry number it corrects</label>
+            <div class="inp"><input type="number" id="e-supersedes" min="1" step="1"></div>
+          </div>
+          <div class="field">
+            <label for="e-reason">Why <span class="hint">required for a correction</span></label>
+            <div class="inp"><input type="text" id="e-reason" maxlength="500"></div>
+          </div>
+        </div>
+      </details>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Record this sample</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── effluent limits ───────── -->
+  <section class="card panel" id="panel-limits" hidden>
+    <h2>Effluent limits</h2>
+    <p class="hint"><strong>This tool ships no limit values.</strong> The discharge standards that apply to an electroplating or anodizing unit are set by regulation and revised, and they differ by authority and by the kind of discharge. Enter your own from your consent conditions or the applicable standard, with the source and its effective date. Until you tick <em>confirmed against the current standard</em>, every reading judged by a limit is stamped <span class="basis convention">unverified</span>. An authoritative-looking wrong limit is worse than a blank one.</p>
+    <div id="limit-list"></div>
+
+    <h3 class="sub">Add or edit a limit</h3>
+    <form id="limit-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="l-param">Parameter</label>
+          <div class="inp"><input type="text" id="l-param" maxlength="120" placeholder="Total chromium" required></div>
+        </div>
+        <div class="field">
+          <label for="l-unit">Unit</label>
+          <div class="inp"><input type="text" id="l-unit" maxlength="40" placeholder="mg/L"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-min">Lower bound <span class="hint">e.g. pH floor; leave blank if none</span></label>
+          <div class="inp"><input type="number" id="l-min" step="any" min="0"></div>
+        </div>
+        <div class="field">
+          <label for="l-max">Upper limit <span class="hint">leave blank if none</span></label>
+          <div class="inp"><input type="number" id="l-max" step="any" min="0"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-source">Source <span class="hint">the circular, notification or consent condition</span></label>
+          <div class="inp"><input type="text" id="l-source" maxlength="500" placeholder="SPCB consent condition 4(b)"></div>
+        </div>
+        <div class="field">
+          <label for="l-sourcedate">Effective date <span class="hint">in your own words</span></label>
+          <div class="inp"><input type="text" id="l-sourcedate" maxlength="120" placeholder="dated 2026-04-01"></div>
+        </div>
+      </div>
+      <div class="toggles">
+        <label for="l-verified"><input type="checkbox" id="l-verified"> I have confirmed this figure against the current standard</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save this limit</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+      <p class="note">Saving a parameter already in the table updates it. Existing recorded readings keep the limit they were sealed with; only new readings use the new one.</p>
+    </form>
+  </section>
+
+  <!-- ───────── consents ───────── -->
+  <section class="card panel" id="panel-consents" hidden>
+    <h2>Consent-document shelf</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="c-asof">Alerts as of <span class="hint">leave at today, or look ahead</span></label>
+        <div class="inp"><input type="date" id="c-asof"></div>
+      </div>
+      <div class="field"><label>&nbsp;</label><div class="btnrow"><button class="btn ghost" type="button" id="c-asof-run">Update alerts</button></div></div>
+    </div>
+    <p class="hint">Under the 2026 amendment to the Indian consent guidelines (G.S.R. 63(E), in force 27 January 2026) a Consent to Operate stays valid <em>until it is cancelled</em>, and the one-time fee covers 5 to 25 years and falls due again when that period ends. So the expiry date is optional — mark the consent <em>valid until cancelled</em> and track the fee-paid-until date instead. A fixed validity date printed on an older consent is kept as entered. Confirm your own position with your board.</p>
+    <div class="counts" id="shelf-counts"></div>
+    <div id="consent-list"></div>
+
+    <h3 class="sub">Add or edit a consent</h3>
+    <form id="consent-form" autocomplete="off">
+      <input type="hidden" id="c-id">
+      <div class="field">
+        <label for="c-label">What the paper calls it</label>
+        <div class="inp"><input type="text" id="c-label" maxlength="200" placeholder="Consent to Operate (Water Act)" required></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="c-authority">Authority</label>
+          <div class="inp"><input type="text" id="c-authority" maxlength="200" placeholder="State Pollution Control Board"></div>
+        </div>
+        <div class="field">
+          <label for="c-number">Number <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="c-number" maxlength="120"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="c-issued">Issued on <span class="hint">optional</span></label>
+          <div class="inp"><input type="date" id="c-issued"></div>
+        </div>
+        <div class="field">
+          <label for="c-validuntil">Printed validity date <span class="hint">if the consent prints one</span></label>
+          <div class="inp"><input type="date" id="c-validuntil"></div>
+        </div>
+      </div>
+      <div class="toggles">
+        <label for="c-cancelled"><input type="checkbox" id="c-cancelled"> Valid until cancelled (2026 rule) — the printed date, if any, is historical</label>
+      </div>
+      <div class="field">
+        <label for="c-fee">Fee paid until <span class="hint">end of the period the consent fee covers; the fee is due again after this</span></label>
+        <div class="inp"><input type="date" id="c-fee"></div>
+      </div>
+      <div class="field">
+        <label for="c-docref">Where the paper is kept <span class="hint">a path or a note on your own machine; nothing is uploaded</span></label>
+        <div class="inp"><input type="text" id="c-docref" maxlength="500" placeholder="consents/2026/cto-water.pdf"></div>
+      </div>
+      <div class="field">
+        <label for="c-notes">Notes <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="c-notes" maxlength="500"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save this consent</button>
+        <button class="btn ghost" type="button" id="c-clear">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── verify & export ───────── -->
+  <section class="card panel" id="panel-verify" hidden>
+    <h2>Verify the log &amp; export</h2>
+    <p class="hint">The log is a SHA-256 hash chain: each entry seals in the one before it, so any change to a recorded value, date or limit in a past entry breaks the chain from that point. <em>Tamper-evident</em> means an edit cannot be hidden — not that the file cannot be edited. Verify re-walks the chain and names the first entry where it breaks.</p>
+    <div id="verify-detail"></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="verify-run">Verify now</button></div>
+
+    <h3 class="sub">Export</h3>
+    <p class="hint"><strong>These exports use this tool's own working layout.</strong> They are <em>not</em> a prescribed statutory return, Form V, or any pollution-board template. Before anything from them is filed, transcribe it into the current prescribed form. The note travels in the first line of each file.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/effluent.csv" download="effluent-log-export.csv">Download effluent log (CSV)</a>
+      <a class="btn ghost" href="api/batches.csv" download="batch-log-export.csv">Download batch log (CSV)</a>
+    </div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings</h2>
+
+    <h3 class="sub">Your unit</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="s-name">Unit / business name</label>
+        <div class="inp"><input type="text" id="s-name" maxlength="200"></div>
+      </div>
+      <div class="field">
+        <label for="s-locality">City or municipality</label>
+        <div class="inp"><input type="text" id="s-locality" maxlength="200"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="s-board">Pollution-control authority <span class="hint">your SPCB in India, or DENR/ENRO office in the Philippines</span></label>
+      <div class="inp"><input type="text" id="s-board" maxlength="200"></div>
+    </div>
+
+    <h3 class="sub">Consent renewal reminders</h3>
+    <p class="hint">Days before a watched date (a consent's validity or its fee-paid-until). Defaults are 60, 30 and 7 — this tool's own convention, not a requirement of any board. Set your own.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="s-notice">First reminder</label>
+        <div class="inp has-suf"><input type="number" id="s-notice" min="0" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="s-warn">Second reminder</label>
+        <div class="inp has-suf"><input type="number" id="s-warn" min="0" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="s-urgent">Final reminder</label>
+        <div class="inp has-suf"><input type="number" id="s-urgent" min="0" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save settings</button>
+    </div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file on this machine. Back it up by copying that file. Only its owner can read it — it holds your production and effluent records and your consent numbers. No analysis report or certificate is ever uploaded; each consent holds a note of where you keep the paper.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">Scope &amp; accuracy</h3>
+    <p class="hint">This tool records and verifies your own data and judges effluent readings against the limits you enter. It does not ship any discharge standard, does not decide whether your discharge is lawful, and does not make you compliant with any board. The verdicts show the limit they used and mark it unverified until you confirm it. Confirm every limit, deadline and consent condition with your own authority.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your log stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

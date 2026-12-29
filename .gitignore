@@ -1,0 +1,18 @@
+# the built binary
+/plating-anodizing-process-effluent-log
+/plating-anodizing-process-effluent-log.exe
+
+# the log and exports — the owner's production and effluent records, never commit them
+*-data.json
+*-data.json.tmp-*
+*-export.csv
+
+# work area
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

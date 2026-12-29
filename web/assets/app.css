@@ -60,9 +60,13 @@
 
 /* small label chips: the basis / verified state of a rule */
 .basis { display: inline-block; font-family: var(--mono); font-size: .68rem; padding: 2px 7px;
-  border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-3); }
-.basis.verified { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); }
-.basis.convention { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+  border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+/* The amber / green carries the state through border and tint; the text stays
+   near-ink so small type keeps its contrast in both themes (trap 18). */
+.basis.verified { color: var(--ink); border-color: color-mix(in srgb, var(--ok) 50%, var(--line));
+  background: color-mix(in srgb, var(--ok) 16%, var(--surface)); }
+.basis.convention { color: var(--ink); border-color: color-mix(in srgb, var(--warn) 55%, var(--line));
+  background: color-mix(in srgb, var(--warn) 18%, var(--surface)); }
 
 /* append-only record cards — stacked so a phone never scrolls sideways or cuts
    a number mid-digit, the way a wide table would. */

@@ -370,13 +370,17 @@
   /* ---------- dynamic row editors ---------- */
   function editRow(kind) {
     var row = el("div", "editrow");
+    var nameLabel = kind === "param" ? "Parameter" : "Reading";
     var f1 = el("div", "field"); var i1 = el("input"); i1.type = "text"; i1.className = "ri-name"; i1.maxLength = 120;
     i1.placeholder = kind === "param" ? "Total chromium" : "Bath temperature";
-    var l1 = el("label", null, kind === "param" ? "Parameter" : "Reading"); f1.appendChild(l1); f1.appendChild(wrapInp(i1));
+    i1.setAttribute("aria-label", nameLabel);
+    var l1 = el("label", null, nameLabel); f1.appendChild(l1); f1.appendChild(wrapInp(i1));
     var f2 = el("div", "field"); var i2 = el("input"); i2.type = "number"; i2.step = "any"; i2.className = "ri-value";
+    i2.setAttribute("aria-label", nameLabel + " value");
     var l2 = el("label", null, "Value"); f2.appendChild(l2); f2.appendChild(wrapInp(i2));
     var f3 = el("div", "field"); var i3 = el("input"); i3.type = "text"; i3.className = "ri-unit"; i3.maxLength = 40;
     i3.placeholder = kind === "param" ? "mg/L" : "°C";
+    i3.setAttribute("aria-label", nameLabel + " unit");
     var l3 = el("label", null, "Unit"); f3.appendChild(l3); f3.appendChild(wrapInp(i3));
     var rm = el("button", "rm", "Remove"); rm.type = "button";
     rm.addEventListener("click", function () { row.remove(); });
